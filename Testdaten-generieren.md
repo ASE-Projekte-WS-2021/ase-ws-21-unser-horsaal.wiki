@@ -32,6 +32,7 @@ Table Profile {
   birthDate date
   description varchar
   location varchar
+  avatar varchar
   tweets Tweet [ref: < Tweet.id]
   following Profile [ref: < Profile.id]
   followers Profile [ref: < Profile.id]
