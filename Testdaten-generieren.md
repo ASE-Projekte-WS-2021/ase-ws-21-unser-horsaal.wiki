@@ -52,3 +52,5 @@ Table Tweet {
 ## Wie werden Testdaten generiert?
 
 Mit der Skriptsprache `NodeJS` lassen sich zu der gezeigten Datenstruktur `Profile` mit einem `package` wie [faker](https://github.com/faker-js/faker) in kurzer Zeit sehr viele randomisierte Daten für die Nutzerprofile erstellen.
+
+tbc
