@@ -62,9 +62,53 @@ Table Tweet {
 ## Wie werden Testdaten generiert?
 
 Mit der Skriptsprache `NodeJS` lassen sich zu der gezeigten Datenstruktur `Profile` mit einem `package` wie [faker](https://github.com/faker-js/faker) in kurzer Zeit sehr viele randomisierte Daten für die Nutzerprofile erstellen. Die Daten werden vorerst nicht gespeichert. Im nächsten Schritt (Generierung von Tweets inkl Relationen) werden die Daten in Firebase gespeichert.
-
+--todo beschreibung
 ```javascript
---todo
+const faker = require("@faker-js/faker")
+
+const users = []
+const numberOfUsers = 2
+
+for (let i = 0; i < numberOfUsers; i++) {
+    const name = faker.name.findName()
+
+    users.push({
+        id: faker.datatype.uuid(),
+        name: name,
+        username: name,
+        createdAt: faker.date.past(),
+        email: `${name.replace(/ /g,'.')}@mail.org`,
+        country: faker.address.country(),
+        birthDate: faker.date.past(18),
+        description: faker.lorem.paragraph(),
+        location: faker.address.cityName(),
+        avatar: faker.image.avatar(),
+        tweets: [],
+        following: [],
+        followers: [],
+    }) 
+}
+```
+
+Output:
+```javascript
+[{
+    id: 'b33c8898-a61c-4e5a-9984-ec1fac4bb9e1',
+    name: 'Tim Adams PhD',
+    username: 'Tim Adams PhD',
+    createdAt: 2021-09-12T12:26:02.643Z,
+    email: 'Tim.Adams.PhD@mail.org',
+    country: 'Slovakia (Slovak Republic)',
+    birthDate: 2007-07-22T11:13:26.651Z,
+    description: 'Hic quia reiciendis repellendus ut officia sint et. Quod porro atque sit illo repudiandae eveniet ipsa molestiae aut. Quas et provident iusto molestias doloribus. Iusto id omnis cum inventore eum qui autem eveniet earum. Ut nam reiciendis natus et culpa ut harum tempora. Quae ratione quod ut sit et quos omnis.',
+    location: 'Belleville',
+    avatar: 'https://cloudflare-ipfs.com/ipfs/Qmd3W5DuhgHirLHGVixi6V76LhCkZUz6pnFt5AJBiyvHye/avatar/228.jpg',
+    tweets: [],
+    following: [],
+    followers: []
+},
+{...}
+]
 ```
 
 ## Beispiel wie Tweets mit Relationen generiert werden
