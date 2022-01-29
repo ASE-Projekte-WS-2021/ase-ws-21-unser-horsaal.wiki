@@ -49,8 +49,20 @@ Table Tweet {
 ```
 [Link zum Diagramm](https://dbdiagram.io/d/61f5ac7785022f4ee50fc71b)
 
+## Gibt es bereits bestehende Tools? Was sind die Nachteile von Online-Tools?
+
+--todo
+
+## In welchen Formaten werden Daten gespeichert?
+
+--todo
+
 ## Wie werden Testdaten generiert?
 
-Mit der Skriptsprache `NodeJS` lassen sich zu der gezeigten Datenstruktur `Profile` mit einem `package` wie [faker](https://github.com/faker-js/faker) in kurzer Zeit sehr viele randomisierte Daten für die Nutzerprofile erstellen.
+Mit der Skriptsprache `NodeJS` lassen sich zu der gezeigten Datenstruktur `Profile` mit einem `package` wie [faker](https://github.com/faker-js/faker) in kurzer Zeit sehr viele randomisierte Daten für die Nutzerprofile erstellen. Die Daten werden vorerst nicht gespeichert. Im nächsten Schritt (Generierung von Tweets inkl Relationen) werden die Daten in Firebase gespeichert.
 
-tbc
+```javascript
+--todo
+```
+
+## Beispiel wie Tweets mit Relationen generiert werden
