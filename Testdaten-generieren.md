@@ -14,11 +14,27 @@ Zusätzlich zur Erstellung von Unit und Integration Tests ist es notwendig Testd
 
 Testdaten sollten dabei so verschieden wie möglich sein, bei optionalen Parametern variieren und demnach auch in großer Anzahl vorhanden sein. Damit sollen Test Cases möglichst alle Szenarien abdecken und die Qualität der Applikation gewährleisten.
 
+## Welche Tools gibt es um Testdaten zu generieren?
+
+Im Gegensatz zu Twitter haben wir nicht den Luxus und können auf Livedata von Millionen Nutzerprofilen und Tweets zurückgreifen. Stattdessen müssen wir uns auf Generatoren bzw. bestehende APIs verlassen. Einige Beispiele hierfür:
+
+1. Websites (z.b. https://www.onlinedatagenerator.com/, https://generatedata.com/)
+* über ein GUI lassen sich beliebige Eigenschaften hinzufügen
+* Daten können in mehreren Formaten wie CSV, JSON, SQL, XML, etc. gespeichert werden
+* Relationen zwischen mehreren Datenstrukturen sind allerdings nicht realisierbar
+
+2. public APIs (z.b. https://random-data-api.com/, https://fakerapi.it/en) oder libraries (z.b. https://github.com/faker-js/faker)
+* APIs können direkt in ein Skript eingebunden werden
+* wiederverwendbar und erweiterbar
+* Daten können direkt in die Datenbank gespeichert werden
+* innerhalb des Skript können Relationen zwischen Tabellen/Datenstrukturen realisiert werden (hierbei hilft z.b. https://www.prisma.io/)
+* bei einem Reset der Datenbank zwecks Umstrukturierung können Daten teilweise automatisiert und schneller wieder erstellt werden
+
 ## Wie sollen die Testdaten aussehen?
 
 Bei der Erstellung von Testdaten geht es nicht darum 2 oder 3 Profile mit jeweils 1 oder 2 Tweets manuell zu erstellen. Stattdessen wollen wir fiktive Nutzer erstellen, Relationen zwischen den Nutzern etablieren und von ihnen erzeugte kreierte Inhalte inklusive Bildern, Videos, etc. erzeugen. Und das im Maßstab von mehreren hundert Nutzern und einer variierenden Anzahl an Followers, Followings, Tweets, Replies etc.
 
-In der folgenden Graphik wird gezeigt wie ein Profil und ein Tweet aufgebaut ist und wie die Relation zwischen Nutzern aussieht.
+In der folgenden Graphik wird mit [DBML](https://www.dbml.org/docs/) gezeigt wie ein Profil und ein Tweet aufgebaut sein können und wie Relationen in Tweets dargestellt werden. 
 
 ```sql
 -- < one-to-many; - one-to-one; > many-to-one
@@ -49,20 +65,19 @@ Table Tweet {
   parentTweet Tweet [ref: - Tweet.id]
 }
 ```
+
+![Twitterdummy](https://user-images.githubusercontent.com/46536619/151699368-d8d1b4fd-e335-4e45-9501-00c6dcde81d8.png)
+
 [Link zum Diagramm](https://dbdiagram.io/d/61f5ac7785022f4ee50fc71b)
-
-## Gibt es bereits bestehende Tools? Was sind die Nachteile von Online-Tools?
-
---todo
 
 ## In welchen Formaten werden Daten gespeichert?
 
---todo
+Übliche Datenformate sind CSV, JSON, XML und SQL, wenn Daten über Onlinegeneratoren erstellt werden. Werden Testdaten mit einem Skript erstellt können sie auch direkt in einer Datenbank gespeichert werden.
 
 ## Wie werden Testdaten generiert?
 
-Mit der Skriptsprache `NodeJS` lassen sich zu der gezeigten Datenstruktur `Profile` mit einem `package` wie [faker](https://github.com/faker-js/faker) in kurzer Zeit sehr viele randomisierte Daten für die Nutzerprofile erstellen. Die Daten werden vorerst nicht gespeichert. Im nächsten Schritt (Generierung von Tweets inkl Relationen) werden die Daten in Firebase gespeichert.
---todo beschreibung
+Mit der Skriptsprache `NodeJS` lassen sich zu der gezeigten Datenstruktur `Profile` mit einem `package` wie [faker](https://github.com/faker-js/faker) in kurzer Zeit sehr viele randomisierte Daten für die Nutzerprofile erstellen. Die Daten werden vorerst nicht gespeichert. Wir erstellen zwei zufällige Nutzer ohne Tweets, Followers oder Followings. Den optionalen Parametern haben wir noch keine Beachtung geschenkt.
+
 ```javascript
 const faker = require("@faker-js/faker")
 
@@ -88,27 +103,52 @@ for (let i = 0; i < numberOfUsers; i++) {
         followers: [],
     }) 
 }
+
+console.log(users)
 ```
 
-Output:
-```javascript
-[{
-    id: 'b33c8898-a61c-4e5a-9984-ec1fac4bb9e1',
-    name: 'Tim Adams PhD',
-    username: 'Tim Adams PhD',
-    createdAt: 2021-09-12T12:26:02.643Z,
-    email: 'Tim.Adams.PhD@mail.org',
-    country: 'Slovakia (Slovak Republic)',
-    birthDate: 2007-07-22T11:13:26.651Z,
-    description: 'Hic quia reiciendis repellendus ut officia sint et. Quod porro atque sit illo repudiandae eveniet ipsa molestiae aut. Quas et provident iusto molestias doloribus. Iusto id omnis cum inventore eum qui autem eveniet earum. Ut nam reiciendis natus et culpa ut harum tempora. Quae ratione quod ut sit et quos omnis.',
-    location: 'Belleville',
-    avatar: 'https://cloudflare-ipfs.com/ipfs/Qmd3W5DuhgHirLHGVixi6V76LhCkZUz6pnFt5AJBiyvHye/avatar/228.jpg',
+### Output über das Terminal:
+
+```bash
+micha $: node script.js
+[
+  {
+    id: '63c16d71-2a68-40cb-bcc1-f1308fc2bc7d',
+    name: 'Miranda Schaden',
+    username: 'Miranda Schaden',
+    createdAt: 2021-07-24T10:57:48.304Z,
+    email: 'Miranda.Schaden@mail.org',
+    country: 'Croatia',
+    birthDate: 2013-09-20T18:17:05.889Z,
+    description: 'Consequatur alias numquam possimus sequi nam perferendis aut ullam quam. Odio eaque eaque odit atque. Explicabo maxime autem modi iusto.',
+    location: 'Findlay',
+    avatar: 'https://cloudflare-ipfs.com/ipfs/Qmd3W5DuhgHirLHGVixi6V76LhCkZUz6pnFt5AJBiyvHye/avatar/1044.jpg',
     tweets: [],
     following: [],
     followers: []
-},
-{...}
+  },
+  {
+    id: 'c4a237d9-5a39-47e9-9c96-f63405a8d465',
+    name: 'Mrs. Kathleen Larson',
+    username: 'Mrs. Kathleen Larson',
+    createdAt: 2021-11-10T14:56:35.113Z,
+    email: 'Mrs..Kathleen.Larson@mail.org',
+    country: 'Uruguay',
+    birthDate: 2010-04-04T07:06:24.442Z,
+    description: 'Autem praesentium quibusdam aspernatur non fuga. Nihil repudiandae cum ex temporibus et. Blanditiis voluptatem vero nihil commodi iusto porro quisquam vitae recusandae. Tempora error totam. Modi repudiandae sapiente dolorem id.',
+    location: 'Norfolk',
+    avatar: 'https://cloudflare-ipfs.com/ipfs/Qmd3W5DuhgHirLHGVixi6V76LhCkZUz6pnFt5AJBiyvHye/avatar/875.jpg',
+    tweets: [],
+    following: [],
+    followers: []
+  }
 ]
-```
 
-## Beispiel wie Tweets mit Relationen generiert werden
+```
+Der gespeicherte Avatar zum ersten Nutzer ist nicht passend zum Geschlecht. Hier sehen wir Grenzen des `packages`. 
+
+![avatar](https://cloudflare-ipfs.com/ipfs/Qmd3W5DuhgHirLHGVixi6V76LhCkZUz6pnFt5AJBiyvHye/avatar/1044.jpg)
+
+## Fortgeschrittenes Beispiel
+
+Wir haben nun gesehen wie man mit einer Skriptsprache zufällige Daten erstellt. In diesem Schritt werden wir nun mehrere hundert Nutzer erstellen, welche zum Testen aller Szenarien unserer Applikation dienen sollen. Demnach sollen bei optionalen Eigenschaften wie `location`, `birthday`, `description` usw. auch leere Werte vorhanden sein. Bei fehlendem Avatar soll auf einen Standardavatar zurückgegriffen werden. Und zusätzlich sollen Relationen zwischen Profilen über `Followers`, `Followings` und `Tweets` hergestellt werden. Als Abschluss des Beispiels zeigen wir noch wie die Daten in Firebase überführt werden können.
