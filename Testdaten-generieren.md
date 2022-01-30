@@ -1,4 +1,4 @@
-## Ausgangssituation
+## 1. Ausgangssituation
 
 Wir entwickeln eine Social-Media-Applikation. In solch einer Anwendung können sich Nutzer einen Account anlegen, ein Profil anlegen, mit anderen Usern Nachrichten und Bilder austauschen usw. Welche Daten dabei gespeichert und verwendet werden, hängt dabei zunächst vom Design der Applikation ab und ferner von Willen des Nutzers seine Daten zu teilen. 
 
@@ -6,7 +6,7 @@ In unserem Fall möchte man bereits während der Entwicklung der App Daten haben
 
 In diesem Guide zeigen wir im ersten Schritt wie man eine große Anzahl an fiktiven Profilen generiert. Zusätzlich zeigen wir, wie man komplexere Datenstrukturen wie Nachrichten mit Relationen zwischen Nutzern erzeugt. Zur Visualisierung benutzen wir den Nachrichtendienst `Twitter`, als Skriptsprache `NodeJS` und `Firebase Firestore Database`, um Daten zu persistieren.
 
-## Wieso benötigen wir Testdaten?
+## 2. Wieso benötigen wir Testdaten?
 
 Zusätzlich zur Erstellung von Unit und Integration Tests ist es notwendig Testdaten zu generieren. Diese liefern den Test Cases, während der Ausführung, Input. So verhält sich beispielsweise ein Nachrichtenadapter für Tweets **mit** Daten (siehe rote 1) anders, als **ohne** Daten (siehe rote 2). Außerdem sind sie nötig, um erwartete Funktionen zu verifizieren und unerwartete, fehlerhafte oder ungewöhnliche Szenarien zu testen.
 
@@ -14,7 +14,7 @@ Zusätzlich zur Erstellung von Unit und Integration Tests ist es notwendig Testd
 
 Testdaten sollten dabei so verschieden wie möglich sein, bei optionalen Parametern variieren und demnach auch in großer Anzahl vorhanden sein. Damit sollen Test Cases möglichst alle Szenarien abdecken und die Qualität der Applikation gewährleisten.
 
-## Welche Tools gibt es um Testdaten zu generieren?
+## 3. Welche Tools gibt es um Testdaten zu generieren?
 
 Im Gegensatz zu Twitter haben wir nicht den Luxus und können auf Livedata von Millionen Nutzerprofilen und Tweets zurückgreifen. Stattdessen müssen wir uns auf Generatoren bzw. bestehende APIs verlassen. Einige Beispiele hierfür:
 
@@ -30,20 +30,19 @@ Im Gegensatz zu Twitter haben wir nicht den Luxus und können auf Livedata von M
 * innerhalb des Skript können Relationen zwischen Tabellen/Datenstrukturen realisiert werden (hierbei hilft z.b. https://www.prisma.io/)
 * bei einem Reset der Datenbank zwecks Umstrukturierung können Daten teilweise automatisiert und schneller wieder erstellt werden
 
-## Wie sollen die Testdaten aussehen?
+## 4. Wie sollen die Testdaten aussehen?
 
 Bei der Erstellung von Testdaten geht es nicht darum 2 oder 3 Profile mit jeweils 1 oder 2 Tweets manuell zu erstellen. Stattdessen wollen wir fiktive Nutzer erstellen, Relationen zwischen den Nutzern etablieren und von ihnen erzeugte kreierte Inhalte inklusive Bildern, Videos, etc. erzeugen. Und das im Maßstab von mehreren hundert Nutzern und einer variierenden Anzahl an Followers, Followings, Tweets, Replies etc.
 
 In der folgenden Graphik wird mit [DBML](https://www.dbml.org/docs/) gezeigt wie ein Profil und ein Tweet aufgebaut sein können und wie Relationen in Tweets dargestellt werden. 
 
 ```sql
--- < one-to-many; - one-to-one; > many-to-one
+// < one-to-many; - one-to-one; > many-to-one
 Table Profile {
-  id int [primary key, increment]
-  name varchar
-  username varchar
-  createdAt timestamp
-  email varchar
+  id varchar [primary key, unique, increment, not null]
+  name varchar [unique, not null]
+  createdAt timestamp [not null]
+  email varchar [unique, not null]
   country varchar
   birthDate date
   description varchar
@@ -55,26 +54,28 @@ Table Profile {
 }
 
 Table Tweet {
-  id int [primary key, increment]
-  createdById Profile [ref: - Profile.id]
-  tweet varchar
+  id varchar [primary key, unique, increment, not null]
+  createdById Profile [ref: - Profile.id, not null]
+  createdAt timestamp [not null]
+  tweet varchar [not null]
   likeCount int
-  likeById int [ref: < Profile.id]
+  likeById Profile [ref: < Profile.id]
   replyCount int
   replyById Tweet [ref: < Tweet.id]
   parentTweet Tweet [ref: - Tweet.id]
 }
 ```
 
-![Twitterdummy](https://user-images.githubusercontent.com/46536619/151699368-d8d1b4fd-e335-4e45-9501-00c6dcde81d8.png)
+![Twitterdummy](https://user-images.githubusercontent.com/46536619/151709416-7e3f4b2c-b22f-4d19-a52b-49cc49c19e93.png)
+
 
 [Link zum Diagramm](https://dbdiagram.io/d/61f5ac7785022f4ee50fc71b)
 
-## In welchen Formaten werden Daten gespeichert?
+## 5. In welchen Formaten werden Daten gespeichert?
 
 Übliche Datenformate sind CSV, JSON, XML und SQL, wenn Daten über Onlinegeneratoren erstellt werden. Werden Testdaten mit einem Skript erstellt können sie auch direkt in einer Datenbank gespeichert werden.
 
-## Wie werden Testdaten generiert?
+## 6. Wie werden Testdaten generiert?
 
 Mit der Skriptsprache `NodeJS` lassen sich zu der gezeigten Datenstruktur `Profile` mit einem `package` wie [faker](https://github.com/faker-js/faker) in kurzer Zeit sehr viele randomisierte Daten für die Nutzerprofile erstellen. Die Daten werden vorerst nicht gespeichert. Wir erstellen zwei zufällige Nutzer ohne Tweets, Followers oder Followings. Den optionalen Parametern haben wir noch keine Beachtung geschenkt.
 
@@ -149,6 +150,80 @@ Der gespeicherte Avatar zum ersten Nutzer ist nicht passend zum Geschlecht. Hier
 
 ![avatar](https://cloudflare-ipfs.com/ipfs/Qmd3W5DuhgHirLHGVixi6V76LhCkZUz6pnFt5AJBiyvHye/avatar/1044.jpg)
 
-## Fortgeschrittenes Beispiel
+## 7. Fortgeschrittenes Beispiel
 
-Wir haben nun gesehen wie man mit einer Skriptsprache zufällige Daten erstellt. In diesem Schritt werden wir nun mehrere hundert Nutzer erstellen, welche zum Testen aller Szenarien unserer Applikation dienen sollen. Demnach sollen bei optionalen Eigenschaften wie `location`, `birthday`, `description` usw. auch leere Werte vorhanden sein. Bei fehlendem Avatar soll auf einen Standardavatar zurückgegriffen werden. Und zusätzlich sollen Relationen zwischen Profilen über `Followers`, `Followings` und `Tweets` hergestellt werden. Als Abschluss des Beispiels zeigen wir noch wie die Daten in Firebase überführt werden können.
+Wir haben nun gesehen wie man mit einer Skriptsprache zufällige Daten erstellt. In diesem Schritt werden wir nun mehrere hundert Nutzer erstellen, welche zum Testen aller Szenarien unserer Applikation dienen sollen. Demnach sollen bei optionalen Eigenschaften wie `location`, `birthday`, `description` usw. auch leere Werte vorhanden sein. Bei fehlendem Avatar soll auf einen Standardavatar zurückgegriffen werden. Und zusätzlich sollen Relationen zwischen Profilen über `Followers`, `Followings` und `Tweets` hergestellt werden. Außerdem zeigen wir noch wie die Daten in Firebase überführt werden können.
+
+### 1. Erstellen eines neuen NodeJS Projekts
+
+Zunächst legen wir uns ein neues `NodeJS` Projekt und installieren alle nötigen `packages`. Wir benutzen den Packagemanager `yarn`; alternativ kann man auch `npm` oder `pnpm` nutzen. Die Terminal Befehle funktionieren teilweise nur für MacOS und Linux. Das [VS-Code CLI](https://code.visualstudio.com/docs/editor/command-line) muss installiert werden.
+
+```bash
+# Wir erstellen ein Standardprojekt, ...
+$ yarn init -y
+
+# installieren alle nötigen packages, ...
+$ yarn add @faker-js/faker firebase-admin uuid
+
+# erstellen ein JavaScript File, ...
+$ touch script.js
+
+# und öffnen VS-Code mit dem CLI
+$ code .
+
+```
+
+### 2. Erstellung eines Service Accounts für Firebase Admin SDK
+
+Im nächsten Schritt laden wir uns die Daten für einen Serviceaccount herunter, um auf Cloud Firestore zugreifen zu können. Die JSON Datei ziehen wir in das Rootverzeichnis unseres NodeJS Projekts. Außerdem müssen wir ein Cloud Firestore Projekt anlegen.
+
+![Screenshot 2022-01-30 at 14 31 35](https://user-images.githubusercontent.com/46536619/151702016-1e7c9e62-fea4-41aa-b237-d13ef8db763c.png)
+
+![Screenshot 2022-01-30 at 14 35 06](https://user-images.githubusercontent.com/46536619/151702019-d7185301-f00d-4aed-8394-fc205074fc3a.png)
+
+
+### 3. Verknüpfung Code und Firebase
+
+`Firebase Admin SDK` verwendet `Promises` bzw. `await`, weswegen wir unser Projekt mit einer immediately invoked function expression (IIFE) wrappen. [API Dokumentation Cloud Firestore](https://firebase.google.com/docs/firestore)
+
+Hier ein Beispiel wie das grundlegend funktioniert:
+
+```JavaScript
+(async function(){
+    const { initializeApp, cert } = require('firebase-admin/app');
+    const { getFirestore } = require('firebase-admin/firestore');
+    const serviceAccount = require('./serviceAccountKey.json'); // Hier richtigen Pfad zum private Key angeben
+
+    initializeApp({
+        credential: cert(serviceAccount)
+    });
+
+    const db = getFirestore();
+
+    // Erstellt ein neues Dokument in der Kollektion Profile mit der ID ada
+    const ref = db.collection('profile').doc('ada')
+
+    // Fügt ein Nutzerprofil hinzu
+    await ref.set({
+        first: 'ada',
+        last: 'lovelace',
+        born: 1815
+    })
+}())
+
+```
+
+
+```bash
+# Ausführen des Skripts im Terminal
+$ node script.js
+```
+
+
+In der Console von `Firebase Firestore Database` können wir dann auch gleich sehen, dass die Daten gespeichert wurden, nachdem wir das Skript ausgeführt haben.
+
+![Screenshot 2022-01-30 at 15 29 29](https://user-images.githubusercontent.com/46536619/151703953-1ade5e73-b396-41d2-ab39-f183eccb8bf4.png)
+
+### 4. Modellierung von Testdaten
+
+Zunächst erstellen wir 1000 Profile, welche dem Schema unter 4. entsprechen und bei den optionalen Parametern auch leere String enthält.
