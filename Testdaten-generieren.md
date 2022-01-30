@@ -227,3 +227,10 @@ In der Console von `Firebase Firestore Database` können wir dann auch gleich se
 ### 4. Modellierung von Testdaten
 
 Zunächst erstellen wir 1000 Profile, welche dem Schema unter 4. entsprechen und bei den optionalen Parametern auch leere String enthält.
+
+[Scriptfiles zur Erstellung von Profiles und Tweets](https://gist.github.com/vairasza/146446a850d913ef13ea4f98a501ac34)
+
+--todo: skript erklären, auf fehlende files eingehen, startup zeigen
+
+## 8. Zusammenfassung
+--todo zusammenfassung
