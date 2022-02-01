@@ -219,18 +219,20 @@ Hier ein Beispiel wie das grundlegend funktioniert:
 $ node script.js
 ```
 
-
 In der Console von `Firebase Firestore Database` können wir dann auch gleich sehen, dass die Daten gespeichert wurden, nachdem wir das Skript ausgeführt haben.
 
 ![Screenshot 2022-01-30 at 15 29 29](https://user-images.githubusercontent.com/46536619/151703953-1ade5e73-b396-41d2-ab39-f183eccb8bf4.png)
 
 ### 4. Modellierung von Testdaten
 
-Zunächst erstellen wir 1000 Profile, welche dem Schema unter 4. entsprechen und bei den optionalen Parametern auch leere String enthält.
+Für das abschließende Beispiel erstellen wir eine Vielzahl an Profilen, Relationen und Tweets. Die Modularität ist durch die config.json Datei gegeben. Hier lassen sich Anzahl der Nutzer, maximale Anzahl an Followers, etc. einstellen. Die Struktur von Profil und Tweet ist durch die Klassen `profile.js `und `tweet.js` gegeben. Es wird darauf geachtet, dass nur einzigartige `userNames` vorkommen. Dem Nutzer weisen wir zufällig ein volles, leeres oder teilweise gefülltes Profil zu. Anschließend wird jedem Nutzer eine zufällige Anzahl an Followers, Followings und Tweets (inkl. Likes und Replys) zugeteilt.
+
+Dieser Link zeigt die relevanten Files, welche zur Erstellung für unser Beispiel benutzt werden. Der Übersichtshalber haben wir das ganze in ein Gist ausgelagert. Für eigene Zwecke muss noch ein NodeJS project angelegt werden und das Firebase-ServiceAccount-JSON File hinzugefügt werden.
 
 [Scriptfiles zur Erstellung von Profiles und Tweets](https://gist.github.com/vairasza/146446a850d913ef13ea4f98a501ac34)
 
---todo: skript erklären, auf fehlende files eingehen, startup zeigen
+Das Resultat des Skripts erstellt in `Firebase Cloud Firestore` zwei Dokumente `profiles` und `tweets`. Diese sind einzeln durch den Key abrufbar, welcher der ID im Model entspricht. Da das Skript 1000 Profile und etwa 1,2 Millionen Tweets ausspuckt, haben wir die Daten natürlich nicht hochgeladen, da das das kostenlose Kontingent von Firebase Spark sprengen würde (20k Writes per Day).
 
 ## 8. Zusammenfassung
---todo zusammenfassung
+
+Wir haben gesehen was Testdaten sind, wozu wir sie brauchen, welche Tools es dafür gibt, in welchen Formaten sie vorkommen und wie einfache/komplexere Testdaten generiert werden können. Wir stellen fest, dass sich z.b. Nutzerprofile recht leicht generieren lassen, indem man packages wie `faker-js` nutzt. Für Relationen zwischen Datenstrukturen bedarf es jedoch Eigenaufwand und ein durchdachtes Schema. 
