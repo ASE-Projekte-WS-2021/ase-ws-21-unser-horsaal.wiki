@@ -225,9 +225,9 @@ In der Console von `Firebase Firestore Database` können wir dann auch gleich se
 
 ### 4. Modellierung von Testdaten
 
-Für das abschließende Beispiel erstellen wir eine Vielzahl an Profilen, Relationen und Tweets. Die Modularität ist durch die config.json Datei gegeben. Hier lassen sich Anzahl der Nutzer, maximale Anzahl an Followers, etc. einstellen. Die Struktur von Profil und Tweet ist durch die Klassen `profile.js `und `tweet.js` gegeben. Es wird darauf geachtet, dass nur einzigartige `userNames` vorkommen. Dem Nutzer weisen wir zufällig ein volles, leeres oder teilweise gefülltes Profil zu. Anschließend wird jedem Nutzer eine zufällige Anzahl an Followers, Followings und Tweets (inkl. Likes und Replys) zugeteilt.
+Nun erweitern wir zuvor gezeigtes Beispiel. Wir erstellen nun eine Vielzahl an Profilen, Relationen und Tweets. Die Modularität ist durch die Datei config.json gegeben. Hier lassen sich Anzahl der Nutzer, maximale Anzahl an Followers, etc. konfigurieren. Die Struktur von Profil und Tweet ist durch die Model Klassen `profile.js `und `tweet.js` gegeben. Es wird darauf geachtet, dass nur einzigartige `userNames` vorkommen. Dem Nutzer weisen wir zufällig ein volles, leeres oder teilweise gefülltes Profil zu. Anschließend wird jedem Nutzer eine zufällige Anzahl an Followers, Followings und Tweets (inkl. Likes und Replys) zugeteilt.
 
-Dieser Link zeigt die relevanten Files, welche zur Erstellung für unser Beispiel benutzt werden. Der Übersichtshalber haben wir das ganze in ein Gist ausgelagert. Für eigene Zwecke muss noch ein NodeJS project angelegt werden und das Firebase-ServiceAccount-JSON File hinzugefügt werden.
+Folgender Link zeigt die relevanten Files, welche in unserem Beispiel genutzt werden. Der Übersichtshalber haben wir das ganze in ein Gist ausgelagert. Für eigene Zwecke muss noch ein NodeJS project angelegt werden, oben gezeigte packages installiert werden und das Firebase-ServiceAccount-JSON File hinzugefügt werden.
 
 [Scriptfiles zur Erstellung von Profiles und Tweets](https://gist.github.com/vairasza/146446a850d913ef13ea4f98a501ac34)
 
